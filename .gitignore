@@ -1,0 +1,9 @@
+/.lake
+/references
+/logs
+*.olean
+.DS_Store
+/scratch
+
+/paper/*.pdf
+/paper/*.log
