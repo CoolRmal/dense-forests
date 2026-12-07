@@ -38,17 +38,18 @@ def ParameterClose (ε : ℝ) (b b' : Box d) : Prop :=
   (∀ i, |b.side i - b'.side i| ≤ ε) ∧
   (∀ i j, |b.entry i j - b'.entry i j| ≤ ε)
 
-/-- Uniform net with mesh one over the eighth power of the parameter. -/
-theorem parameters_net {P : ℕ} (hP : 1 ≤ P) :
+/-- Uniform net for boxes with a prescribed upper bound on all sides. The mesh
+is one over the eighth power of the period. -/
+theorem parameters_net_bounded {P : ℕ} (hP : 1 ≤ P) {D : ℝ} (hD : D ≤ P) :
     ∃ A : Finset (Box d), A.card ≤ (2*P^9+1)^(2*d+d*d) ∧
-      (∀ b ∈ A, (∀ i, |b.center i| ≤ P) ∧ (∀ i, b.side i ≤ P)) ∧
-      ∀ b : Box d, (∀ i, |b.center i| ≤ P) → (∀ i, b.side i ≤ P) →
+      (∀ b ∈ A, (∀ i, |b.center i| ≤ P) ∧ (∀ i, b.side i ≤ D)) ∧
+      ∀ b : Box d, (∀ i, |b.center i| ≤ P) → (∀ i, b.side i ≤ D) →
         ∃ b' ∈ A, ParameterClose ((P:ℝ)^8)⁻¹ b b' := by
-  let S : Set (Box d) := {b | (∀ i, |b.center i| ≤ P) ∧ (∀ i, b.side i ≤ P)}
+  let S : Set (Box d) := {b | (∀ i, |b.center i| ≤ P) ∧ (∀ i, b.side i ≤ D)}
   have hc : ∀ b ∈ S, ∀ i, |param b i| ≤ P := by
     rintro b hb ((i|i)|⟨i,j⟩)
     · exact hb.1 i
-    · exact (abs_of_pos (b.pos i)).le.trans (hb.2 i)
+    · exact (abs_of_pos (b.pos i)).le.trans ((hb.2 i).trans hD)
     · exact (abs_entry_le_one b i j).trans (by exact_mod_cast hP)
   obtain ⟨A,hA,hS,hclose⟩ := exists_parameter_net S param (by omega : 0 < P) hc
   have hcount : Fintype.card ((Fin d ⊕ Fin d) ⊕ (Fin d × Fin d)) = 2*d+d*d := by
@@ -59,6 +60,13 @@ theorem parameters_net {P : ℕ} (hP : 1 ≤ P) :
   intro b hb hs
   obtain ⟨b', hb', h⟩ := hclose b ⟨hb,hs⟩
   exact ⟨b',hb',fun i ↦ h (.inl (.inl i)), fun i ↦ h (.inl (.inr i)), fun i j ↦ h (.inr (i,j))⟩
+
+theorem parameters_net {P : ℕ} (hP : 1 ≤ P) :
+    ∃ A : Finset (Box d), A.card ≤ (2*P^9+1)^(2*d+d*d) ∧
+      (∀ b ∈ A, (∀ i, |b.center i| ≤ P) ∧ (∀ i, b.side i ≤ P)) ∧
+      ∀ b : Box d, (∀ i, |b.center i| ≤ P) → (∀ i, b.side i ≤ P) →
+        ∃ b' ∈ A, ParameterClose ((P:ℝ)^8)⁻¹ b b' :=
+  parameters_net_bounded hP (le_refl (P:ℝ))
 
 private theorem vec_eq_sum (u : E d) :
     u = ∑ j : Fin d, u j • EuclideanSpace.single j 1 := by
