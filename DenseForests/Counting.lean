@@ -73,7 +73,26 @@ private theorem fine_stage_bound [NeZero d] (B : Box d) (a m : ℕ) :
   · rw [← Real.sqrt_mul hA]
     exact Real.sqrt_le_sqrt hright
 
-private theorem profile_sqrt_bound [NeZero d] {ι : Type*} (c : ℕ → ι → E d)
+private theorem profile_telescoped_budget [NeZero d] {ι : Type*} (c : ℕ → ι → E d)
+    (q K : ℝ) (a : ℕ)
+    (hinit : ∀ B : Box d,
+      |Real.sqrt (B.average (euclideanField (c 0) 1)) - Real.sqrt q| ≤ boxStageError K a B 0)
+    (hstage : ∀ (m : ℕ) (B : Box d),
+      |Real.sqrt (B.average (euclideanField (c (m+1)) (stepSize (m+1)))) -
+        Real.sqrt (B.average (euclideanField (c m) (stepSize m)))| ≤ boxStageError K a B (m+1))
+    (B : Box d) (N : ℕ) :
+    |Real.sqrt (B.average (euclideanField (c N) (stepSize N))) - Real.sqrt q| ≤
+      (∑ m ∈ range (N+1), boxStageError K a B m) := by
+  let f : ℕ → ℝ
+    | 0 => Real.sqrt q
+    | n+1 => Real.sqrt (B.average (euclideanField (c n) (stepSize n)))
+  have hinc (m : ℕ) : |f (m+1) - f m| ≤ boxStageError K a B m := by
+    cases m with
+    | zero => simpa [f, stepSize] using hinit B
+    | succ m => exact hstage m B
+  exact telescoping hinc (N+1)
+
+theorem profile_sqrt_bound [NeZero d] {ι : Type*} (c : ℕ → ι → E d)
     (q K : ℝ) (hK : 0 ≤ K) (a : ℕ) (ha : 1 ≤ a)
     (hinit : ∀ B : Box d,
       |Real.sqrt (B.average (euclideanField (c 0) 1)) - Real.sqrt q| ≤ boxStageError K a B 0)
@@ -84,15 +103,7 @@ private theorem profile_sqrt_bound [NeZero d] {ι : Type*} (c : ℕ → ι → E
     |Real.sqrt (B.average (euclideanField (c N) (stepSize N))) - Real.sqrt q| ≤
       K * (1 + 4 * Real.sqrt L) * Real.sqrt (((a:ℝ)+N) / B.vol) +
       K * (4 * Real.sqrt ((a:ℝ) * stepSize a)) := by
-  let f : ℕ → ℝ
-    | 0 => Real.sqrt q
-    | n+1 => Real.sqrt (B.average (euclideanField (c n) (stepSize n)))
-  have hinc (m : ℕ) : |f (m+1) - f m| ≤ boxStageError K a B m := by
-    cases m with
-    | zero => simpa [f, stepSize] using hinit B
-    | succ m => exact hstage m B
-  have hsum := telescoping hinc (N+1)
-  change |Real.sqrt (B.average (euclideanField (c N) (stepSize N))) - Real.sqrt q| ≤ _ at hsum
+  have hsum := profile_telescoped_budget c q K a hinit hstage B N
   have hfine :
       (∑ m ∈ range (N+1), Real.sqrt (((a:ℝ)+m) / B.effectiveVolume (stepSize m))) ≤
         (1 + 4 * Real.sqrt L) * Real.sqrt (((a:ℝ)+N) / B.vol) := by
@@ -118,7 +129,7 @@ private theorem profile_sqrt_bound [NeZero d] {ι : Type*} (c : ℕ → ι → E
   have hn := add_le_add (mul_le_mul_of_nonneg_left hfine hK) (mul_le_mul_of_nonneg_left hcoarse hK)
   convert hn using 1; ring
 
-private theorem euclidean_dist_le_scaled_ofLp (x y : E d) :
+theorem euclidean_dist_le_scaled_ofLp (x y : E d) :
     dist x y ≤ ((d : ℝ)+1) * dist x.ofLp y.ofLp := by
   let t := dist x.ofLp y.ofLp
   have ht : 0 ≤ t := dist_nonneg
@@ -148,10 +159,10 @@ private theorem normalized_average_bounds {q ρ u : ℝ} (hq : 0 < q) (hρ : ρ 
 /-- Enough refinement levels, with the stated one-step errors, produce an
 unscaled forest of intensity q. The required starting period can be fixed
 before the refinement choices are made. -/
-theorem box_counts_of_stages [NeZero d] {ι : Type*} {q K τ : ℝ}
+theorem box_counts_of_stages [NeZero d] {q K τ : ℝ}
     (hq : 0 < q) (hK : 0 < K) (hτ : 0 < τ) :
     ∃ A : ℕ, 2 ≤ A ∧ ∀ a : ℕ, A ≤ a →
-      ∃ C : ℝ, 0 < C ∧ ∀ c : ℕ → ι → E d,
+      ∃ C : ℝ, 0 < C ∧ ∀ (ι : Type) (c : ℕ → ι → E d),
         (∀ i j, i ≠ j → 5 ≤ dist (c 0 i).ofLp (c 0 j).ofLp) →
         (∀ n i, dist (c n i).ofLp (c (n+1) i).ofLp ≤ stepSize (n+1)) →
         (∀ B : Box d, |Real.sqrt (B.average (euclideanField (c 0) 1)) - Real.sqrt q| ≤
@@ -194,7 +205,7 @@ theorem box_counts_of_stages [NeZero d] {ι : Type*} {q K τ : ℝ}
   let C := M / (G*T^2)
   have hC : 0 < C := by dsimp [C]; positivity
   have hCE : G*T^2*C = M := by dsimp [C]; field_simp
-  refine ⟨C, hC, fun c hsep hstep hinit hstage ↦ ?_⟩
+  refine ⟨C, hC, fun ι c hsep hstep hinit hstage ↦ ?_⟩
   obtain ⟨f', _, htail⟩ := exists_dyadic_center_limit
     (fun n i ↦ (c n i).ofLp) hstep
   let f (i : ι) : E d := WithLp.toLp 2 (f' i)
@@ -291,5 +302,52 @@ theorem box_counts_of_stages [NeZero d] {ι : Type*} {q K τ : ℝ}
     _ ≤ _ := mul_le_mul_of_nonneg_right hρhigh (mul_nonneg hq.le B.vol_pos.le)
   rw [abs_le]
   constructor <;> nlinarith only [hL', hH']
+
+
+/-- A box with volume above the cubic-in-stage threshold has uniformly bounded
+mean, even when the current scale is much finer than every side. -/
+theorem stage_integral_le_of_big_box [NeZero d] {ι : Type*} (c : ℕ → ι → E d)
+    (q K : ℝ) (hK : 0 ≤ K) (a : ℕ) (ha : 1 ≤ a)
+    (hinit : ∀ B : Box d,
+      |Real.sqrt (B.average (euclideanField (c 0) 1)) - Real.sqrt q| ≤ boxStageError K a B 0)
+    (hstage : ∀ (m : ℕ) (B : Box d),
+      |Real.sqrt (B.average (euclideanField (c (m+1)) (stepSize (m+1)))) -
+        Real.sqrt (B.average (euclideanField (c m) (stepSize m)))| ≤ boxStageError K a B (m+1))
+    (B : Box d) (N : ℕ) (hVol : ((N:ℝ)+1)^2 * ((a:ℝ)+N) ≤ B.vol) :
+    (∫ x in B.carrier, euclideanField (c N) (stepSize N) x) ≤
+      (Real.sqrt q + K + 4 * K * Real.sqrt ((a:ℝ)*stepSize a))^2 * B.vol := by
+  let G := euclideanField (c N) (stepSize N)
+  let Z := (N:ℝ)+1
+  have hZ : 0 < Z := by dsimp [Z]; positivity
+  have hsum := profile_telescoped_budget c q K a hinit hstage B N
+  have hsumF : (∑ m ∈ range (N+1),
+      Real.sqrt (((a:ℝ)+m) / B.effectiveVolume (stepSize m))) ≤ 1 := by
+    calc
+      _ ≤ ∑ _m ∈ range (N+1), Z⁻¹ := by
+        apply sum_le_sum
+        intro m hm
+        have hmN : (m:ℝ) ≤ N := by exact_mod_cast (Nat.lt_succ_iff.mp (mem_range.mp hm))
+        apply (Real.sqrt_le_iff).mpr ⟨by positivity, ?_⟩
+        rw [inv_pow, ← one_div]
+        apply (div_le_div_iff₀ (B.effectiveVolume_pos _) (sq_pos_of_pos hZ)).mpr
+        rw [one_mul]
+        calc
+          _ ≤ Z^2 * ((a:ℝ)+N) := by rw [mul_comm]; gcongr
+          _ ≤ B.effectiveVolume (stepSize m) :=
+            hVol.trans (volume_le_effectiveVolume B (stepSize m))
+      _ = _ := by
+        rw [sum_const, card_range, nsmul_eq_mul, Nat.cast_succ]
+        exact mul_inv_cancel₀ hZ.ne'
+  have hsumC := coarse_error_sum ha N
+  have hsz : Real.sqrt (B.average G) ≤ Real.sqrt q + K + 4*K*Real.sqrt ((a:ℝ)*stepSize a) := by
+    have hh := (le_abs_self _).trans hsum
+    unfold boxStageError at hh
+    rw [sum_add_distrib, ← mul_sum, ← mul_sum] at hh
+    change Real.sqrt (B.average G) - Real.sqrt q ≤ _ at hh
+    nlinarith only [hh, mul_le_mul_of_nonneg_left hsumF hK, mul_le_mul_of_nonneg_left hsumC hK]
+  have hnp := B.average_nonneg (euclideanField_nonneg (c N) (stepSize_pos N).le)
+  have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hsz 2
+  rw [Real.sq_sqrt hnp, Box.average] at hsq
+  exact (div_le_iff₀ B.vol_pos).mp hsq
 
 end DenseForests

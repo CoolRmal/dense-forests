@@ -74,6 +74,34 @@ theorem tent_shell_mass_bound (n : ℕ) :
   rw [← integral_tentAt hs c]
   exact setIntegral_le_integral (integrable_tentAt hs c) (.of_forall (tentAt_nonneg hs.le c))
 
+/-- A bound suitable for the single-shell tests with reference volume
+\(R^n h\). Widening the shell by a fixed factor changes only the constant. -/
+theorem tent_shell_average_bound (n : ℕ) {Q : ℝ} (_hQ : 1 ≤ Q) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {s r w R h : ℝ}, 0 < s → 0 < r → 0 ≤ w → w ≤ r →
+      0 < R → 0 < h → w ≤ Q * h →
+      ∀ c : E (n+1),
+        (∫ x in shell r w, tentAt s c x) / (R^n*h) ≤ K / (R^n * max h s) := by
+  obtain ⟨C,hC,hCbound⟩ := tent_shell_mass_bound n
+  let K := max 1 (C*Q)
+  refine ⟨K, zero_lt_one.trans_le (le_max_left _ _), ?_⟩
+  intro s r w R h hs hr hw hwr hR hh hwQ c
+  have ht := hCbound hs hr hw hwr c
+  have hR0 : 0 < R^n := pow_pos hR _
+  by_cases hsh : s ≤ h
+  · rw [max_eq_left hsh]
+    exact div_le_div_of_nonneg_right ((ht.trans (min_le_left _ _)).trans (le_max_left _ _))
+      (mul_nonneg hR0.le hh.le)
+  · rw [max_eq_right (le_of_not_ge hsh)]
+    have hb := (ht.trans (min_le_right _ _))
+    have h1 := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hwQ hs.le) hC.le
+    have h2 := mul_le_mul_of_nonneg_right (le_max_right 1 (C*Q)) (by positivity : 0 ≤ h/s)
+    have h3 : C * ((Q*h)/s) = (C*Q) * (h/s) := by ring
+    rw [h3] at h1
+    calc
+      _ ≤ (K * (h/s)) / (R^n*h) :=
+        div_le_div_of_nonneg_right (hb.trans (h1.trans h2)) (by positivity)
+      _ = _ := by field_simp
+
 private theorem tent_shell_compare {n : ℕ} {s R h : ℝ} (hs : 0 < s)
     (hR : 0 < R) (hh : 0 ≤ h) (hl : h ≤ R) (z : E (n+1)) :
     (∫ x in shell R h, tentAt s z x) ≤ shellMassConstant n * (h/s) *
@@ -146,16 +174,18 @@ theorem integral_shell_le_of_tangent_boxes (n : ℕ) :
   have hcompact : IsCompact (shell (d := n+1) R h) :=
     (isCompact_closedBall (0 : E (n+1)) (R+h)).of_isClosed_subset (isClosed_shell R h)
       (fun _ hx ↦ by simpa only [Metric.mem_closedBall, dist_zero_right] using hx.2)
-  have hsmallInt := (integrable_indicator_iff hm).mpr (hf.continuousOn.integrableOn_compact hcompact)
+  have hsmallInt : Integrable ((shell R h).indicator f) :=
+    (integrable_indicator_iff hm).mpr (hf.continuousOn.integrableOn_compact hcompact)
   have hboxInt (B : Box (n+1)) : Integrable (B.carrier.indicator f) :=
     (integrable_indicator_iff B.isClosed_carrier.measurableSet).mpr
       (hf.continuousOn.integrableOn_compact B.isCompact_carrier)
   have hsum (x : E (n+1)) : (shell R h).indicator f x ≤ ∑ B ∈ S, B.carrier.indicator f x := by
-    have hpos (B : Box (n+1)) : 0 ≤ B.carrier.indicator f x := Set.indicator_nonneg (fun _ _ ↦ hfn _)
+    have hpos (B : Box (n+1)) : 0 ≤ B.carrier.indicator f x :=
+      Set.indicator_nonneg (fun y _ ↦ hfn y) x
     by_cases hx : x ∈ shell R h
     · obtain ⟨B,hB⟩ := Set.mem_iUnion.mp (hcov hx)
       obtain ⟨hm,hxb⟩ := Set.mem_iUnion.mp hB
-      rw [Set.indicator_of_mem hx, ← Set.indicator_of_mem hxb]
+      rw [Set.indicator_of_mem hx, ← Set.indicator_of_mem (f := f) hxb]
       exact Finset.single_le_sum (f := fun B ↦ B.carrier.indicator f x) (fun B _ ↦ hpos B) hm
     · rw [Set.indicator_of_notMem hx]
       exact Finset.sum_nonneg fun B _ ↦ hpos B

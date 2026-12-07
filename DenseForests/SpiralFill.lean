@@ -48,13 +48,13 @@ theorem extend_radial_placement {d : ℕ} (hd : 0 < d) {S : Set (E d)}
     conv_lhs =>
       simp only [p]
       rw [Nat.strongRecOn_eq]
-    exact dif_pos hn
+    exact dite_eq_left hn
   have pnew (n : ℕ) (hn : n ∉ range index) :
       p n = add n hn (fun i ↦ p i.val) := by
     conv_lhs =>
       simp only [p]
       rw [Nat.strongRecOn_eq]
-    exact dif_neg hn
+    exact dite_eq_right hn
   have pmem (n : ℕ) (hn : n ∈ range index) : (p n).val ∈ S := by
     rw [pgiven n hn]
     exact (hgiven n hn).choose_spec.1

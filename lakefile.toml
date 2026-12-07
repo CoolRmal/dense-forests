@@ -1,6 +1,6 @@
 name = "dense_forests"
 version = "0.1.0"
-defaultTargets = ["DenseForests"]
+defaultTargets = ["Challenge", "Solution"]
 
 [leanOptions]
 autoImplicit = false

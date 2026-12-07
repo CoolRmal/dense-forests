@@ -29,7 +29,7 @@
 \begin{abstract}
 We construct a uniformly discrete set whose point count in a rotated box
 approximates the volume whenever the volume is at least a constant times
-the logarithm of the reciprocal shortest side. We also construct a uniformly
+$\log(2+1/w)$, where $w$ is its shortest side. We also construct a uniformly
 discrete spiral with one point at each radius $n^{1/d}$ and visibility
 $O_d(\eps^{-(d-1)}\log(2/\eps))$. Both constructions use successive periodic
 refinements with a finitely supported displacement at each step.
@@ -62,7 +62,7 @@ $O_d(\eps^{-(d-1)}\log(2/\eps))$ for $0<\eps\le1$.
 Kashkan \cite[Conclusion, p.~45]{K} asks for this visibility bound with uniform
 separation. The box estimate in Theorem~\ref{boxes} also gives an upper count.
 Theorem~\ref{spiral} answers the spiral question of Adic\'eam and Tsokanos
-\cite[p.~6]{AT} affirmatively, as conjectured by Ailon Tevet \cite[Further
+\cite[arXiv version, p.~6]{AT} affirmatively, as conjectured by Ailon Tevet \cite[Further
 Questions]{T}. The directions in the construction are freely chosen.
 See \cite{Ad,A} for earlier bounds and context.
 
@@ -280,13 +280,17 @@ since $h=o(s)$. The single-tent bound and unit mass give
 \begin{equation}\label{coarse}
  \int_{H^+}\Phi_{m_0-1}\ \lesssim_d\ (h/s)\int_{H^*}\Phi_{m_0-1}.
 \end{equation}
-Cover the unit sphere by $O_d((R/s)^{(d-1)/2})$ caps of angular radius
-$\theta=\sqrt{s/R}$. Such a cover follows by packing disjoint caps of radius
-$\theta/2$ with area comparable to $\theta^{d-1}$. Over one cap, tangential
-coordinates vary by $O_d(R\theta)$ and the radial coordinate along the cap axis
-varies by $O_d(s+R\theta^2)=O_d(s)$. Thus $H^*$ is covered by boxes of volume
-$\asymp_d (Rs)^{(d-1)/2}s\asymp_d R^{(3d-5)/8}$ and total volume
-$O_d(R^{d-1}s)$. For each such box, use Lemma~\ref{boxtest} up to $m_0-1$
+Tile space with cubes of side $t=\sqrt{Rs}$. The cubes meeting $H^*$ fit
+inside a shell of width $O_d(t)$, so there are $O_d((R/t)^{d-1})$ of them
+by volume. In one such cube pick $y\in H^*$ and use $y/\|y\|$ as one axis.
+For any other shell point $x$ in that cube, $\|x-y\|=O_d(t)$ and
+\[
+  2\langle x-y,y\rangle=\|x\|^2-\|y\|^2-\|x-y\|^2=O_d(Rs+t^2).
+\]
+The displacement along the radial axis is therefore $O_d(s)$, while the
+other coordinates have displacement $O_d(t)$. Use one box of volume
+$\asymp_d s t^{d-1}\asymp_d R^{(3d-5)/8}$ in each cube. Their total volume
+is $O_d(R^{d-1}s)$. For each such box, use Lemma~\ref{boxtest} up to $m_0-1$
 and the simple bound $W_m(B)\ge|B|$. Its square-root average is $O_d(1)$
 because $(a+j)^{3/2}/\sqrt{|B|}\to0$ and the second errors are summable.
 Equation \eqref{coarse} now gives $\avg_{H^+}\Phi_{m_0-1}=O_d(1)$.
@@ -334,11 +338,15 @@ $\gamma$ can obstruct a new choice. Among the assigned points there are
 $O_d(t^{d-1})$ such points by uniform separation and volume packing in a
 shell of bounded width. Among previously filled radii there are also at
 most $O_d(t^{d-1})$, by counting integers between $(t-\gamma)^d$ and $t^d$.
-Each obstructing point excludes a spherical patch of area
-$O_d(\gamma^{d-1})$. Choose $\gamma$ so small that the total excluded area
-is less than the sphere area at every $t\ge1$. A new point can then be
-chosen on each remaining sphere. The resulting spiral is uniformly discrete
-and contains the subset providing visibility.
+To see that there is room, take the grid of mesh $2\gamma$ in
+$[0,t/d]^{d-1}$ and lift each grid point $z$ to
+$(\sqrt{t^2-\|z\|^2},z)$ on the sphere. There are at least
+$(t/(2d\gamma))^{d-1}$ candidates at pairwise distances at least $2\gamma$.
+Each point to avoid excludes at most one candidate within distance
+strictly less than $\gamma$. Choose $\gamma$ small enough that the number
+of candidates exceeds the number of obstructions at every $t\ge1$.
+The resulting spiral is uniformly discrete and contains the subset
+providing visibility.
 \end{proof}
 
 \begin{thebibliography}{9}

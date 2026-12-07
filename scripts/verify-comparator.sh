@@ -92,7 +92,7 @@ done
 # Palomar supplies these trusted paths itself. They must not be committed in
 # the source config, where external_kernels is not a permitted submitter field.
 # Limit con-ron to the two workers used by Palomar's qualified memory policy.
-config=$(mktemp "${TMPDIR:-/tmp}/common-dilations-comparator.XXXXXX")
+config=$(mktemp "${TMPDIR:-/tmp}/dense-forests-comparator.XXXXXX")
 trap 'rm -f "$config"' EXIT
 python3 - "$source_config" "$config" "$prefix" <<'PY'
 import json

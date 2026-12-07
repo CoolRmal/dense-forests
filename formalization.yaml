@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Uniformly discrete forests with logarithmic visibility"
+  description: >-
+    In every dimension at least two and for every fixed relative tolerance between
+    zero and one, there is a uniformly discrete set whose count in any rotated
+    open or closed box agrees with its volume to within that tolerance if its
+    volume exceeds a dimensional constant times log(2 + 1/w), where w is the
+    shortest side. This gives visibility O(epsilon^(-(d-1)) log(2/epsilon)).
+    A second theorem realizes the same visibility bound by a uniformly discrete
+    spiral with one point at every prescribed radius n^(1/d), for n >= 1.
+  authors: ["Yongxi Lin"]
+  responsible_maintainers: ["Yongxi Lin"]
+  license: "Apache-2.0"
+sources:
+  - title: "Uniformly discrete forests with logarithmic visibility"
+    type: "original-proof"
+    relationship: "other"
+    location: "paper/dense-forests.tex, the two main theorems"
+    note: "The accompanying draft and Lean formalization present the box and spiral constructions. Priority has not been independently established."
+  - title: "Dense Forests with Low Visibility"
+    authors: ["Kirill Kashkan"]
+    type: "paper"
+    relationship: "background"
+    location: "Conclusion, printed page 45"
+    url: "https://www.mathematics.utoronto.ca/sites/www.mathematics.utoronto.ca/files/Copy%20of%20Kirill%20Kashkan%27s%20Thesis.pdf"
+    note: "The thesis draft asks whether the logarithmic visibility bound can hold with uniform separation."
+  - title: "Visibility Properties of Spiral Sets"
+    authors: ["Faustin Adicéam", "Ioannis Tsokanos"]
+    type: "paper"
+    relationship: "background"
+    url: "https://arxiv.org/abs/2111.01843"
+    note: "Conjectures that no spiral of the stated form can be a dense forest."
+  - title: "Chabauty Limits of Fermat Spirals"
+    authors: ["Yohay Ailon Tevet"]
+    type: "paper"
+    relationship: "background"
+    url: "https://arxiv.org/abs/2506.22863"
+    note: "Rules out Fermat spirals and conjectures existence with freely chosen directions."
+classification:
+  arxiv: ["math.MG", "math.PR"]
+  msc2020: ["52C07", "60E15"]
+status:
+  scope: >-
+    The two targets use Euclidean distance, positive side lengths and Lebesgue
+    volumes of arbitrary rotated boxes. The visibility bound uses lengths up to
+    infinity and all scales 0 < epsilon <= 1. The spiral has arbitrary unit
+    directions and exactly the specified radii. Its indexing starts at zero
+    in Lean, with radius (n+1)^(1/d). The probabilistic existence proof uses
+    finite independent choices at each stage.
+  main_results:
+    - declaration: "DenseForests.exists_box_forest"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+    - declaration: "DenseForests.exists_spiral_forest"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI Codex"]
+      tool_setup: >-
+        Codex revised the mathematical exposition, formalized the two theorems
+        with Lean and Mathlib and integrated and checked the results. Yongxi Lin
+        directed the project.
+review:
+  status: "agent-reviewed"
+  notes: "The reformulated proof and Lean statements were cross-checked by Codex. No independent human review is recorded."
