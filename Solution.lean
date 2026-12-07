@@ -11,7 +11,7 @@ open Set MeasureTheory
 namespace DenseForests
 
 theorem exists_box_forest (d : ℕ) (hd : 2 ≤ d) (τ : ℝ) (hτ : 0 < τ) (hτ₁ : τ < 1) :
-    letI : NeZero d := ⟨by omega⟩
+    letI : NeZero d := ⟨Nat.ne_of_gt (Nat.lt_of_lt_of_le Nat.zero_lt_two hd)⟩
     ∃ (F : Set (E d)) (r C : ℝ), 0 < r ∧ 0 < C ∧ Separated F r ∧ LogVisibility F ∧
       ∀ B : Box d, C * Real.log (2 + 1 / B.width) ≤ B.vol →
         |((F ∩ B.carrier).ncard : ℝ) - B.vol| ≤ τ * B.vol ∧

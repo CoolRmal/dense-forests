@@ -30,12 +30,14 @@ sources:
     authors: ["Faustin Adicéam", "Ioannis Tsokanos"]
     type: "paper"
     relationship: "background"
+    location: "ArXiv version, page 6"
     url: "https://arxiv.org/abs/2111.01843"
     note: "Conjectures that no spiral of the stated form can be a dense forest."
   - title: "Chabauty Limits of Fermat Spirals"
     authors: ["Yohay Ailon Tevet"]
     type: "paper"
     relationship: "background"
+    location: "Further Questions"
     url: "https://arxiv.org/abs/2506.22863"
     note: "Rules out Fermat spirals and conjectures existence with freely chosen directions."
 classification:
