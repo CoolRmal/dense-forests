@@ -1,0 +1,359 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.91in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\avg}{\mathcal A}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\supp}{\operatorname{supp}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\raggedbottom
+\title{Uniformly discrete forests and spirals\\with logarithmic visibility}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\begin{abstract}
+We construct a uniformly discrete set whose point count in a rotated box
+approximates the volume whenever the volume is at least a constant times
+the logarithm of the reciprocal shortest side. We also construct a uniformly
+discrete spiral with one point at each radius $n^{1/d}$ and visibility
+$O_d(\eps^{-(d-1)}\log(2/\eps))$. Both constructions use successive periodic
+refinements with a finitely supported displacement at each step.
+\end{abstract}
+
+Let $|B|$ denote the volume of a box $B$ in $\R^d$, with arbitrary orientation,
+and let $w(B)$ be its shortest side length. A set is uniformly discrete if its
+distinct points have distances bounded below by a positive constant. A visibility
+bound $V(\eps)$ means that every segment of length at least $V(\eps)$ comes within
+distance $\eps$ of the set.
+
+\begin{theorem}\label{boxes}
+For each $d\ge2$ and $0<\tau<1$ there is a uniformly discrete set $F\subset\R^d$
+and a constant $C_{d,\tau}$ such that, for every box $B$,
+\[
+ |B|\ge C_{d,\tau}\log(2+1/w(B))
+ \quad\Longrightarrow\quad
+ \big|\#(F\cap B)-|B|\big|\le \tau |B|.
+\]
+The same $F$ works for open and closed boxes. In particular, there is such
+a set with visibility $V(\eps)=O_d(\eps^{-(d-1)}\log(2/\eps))$ for $0<\eps\le1$.
+\end{theorem}
+
+\begin{theorem}\label{spiral}
+For each $d\ge2$ there are unit vectors $u_n\in S^{d-1}$ such that
+$\{n^{1/d}u_n:n\in\N,\ n\ge1\}$ is uniformly discrete and has visibility
+$O_d(\eps^{-(d-1)}\log(2/\eps))$ for $0<\eps\le1$.
+\end{theorem}
+
+Kashkan \cite[Conclusion, p.~45]{K} asks for this visibility bound with uniform
+separation. The box estimate in Theorem~\ref{boxes} also gives an upper count.
+Theorem~\ref{spiral} answers the spiral question of Adic\'eam and Tsokanos
+\cite[p.~6]{AT} affirmatively, as conjectured by Ailon Tevet \cite[Further
+Questions]{T}. The directions in the construction are freely chosen.
+See \cite{Ad,A} for earlier bounds and context.
+
+\section{Periodic refinement and concentration}
+
+Fix an integer $a\ge2$ to be chosen later and let
+\[
+ s_m=2^{-m},\qquad D_m=2^{a+(d+2)m},\qquad P_m=10dD_m
+ \qquad(m\ge0).
+\]
+The periods are nested. A copy at stage $m$ can be moved by at most $s_m$
+in each coordinate. We track a point at resolution $s_m$ by the mass-one tent
+\[
+ \phi_m(x)=s_m^{-d}\phi(x/s_m),\qquad
+ \phi(x)=\prod_{i=1}^d(1-|x_i|)_+ .
+\]
+If the coordinates of $\xi$ independently take values $-1,0,1$ with
+probabilities $1/4,1/2,1/4$, then for $m\ge1$
+\begin{equation}\label{identity}
+ \E\phi_m(x-s_m\xi)=\phi_{m-1}(x).
+\end{equation}
+This is the product of the one-dimensional identities
+$h(t)=\tfrac12 h(2t+1)+h(2t)+\tfrac12h(2t-1)$ for $h(t)=(1-|t|)_+$.
+Thus each refinement preserves the previous density in expectation.
+
+\paragraph{Stage zero.}
+Mark the lattice sites modulo $P_0\Z^d$ independently with probability $1/2$.
+Keep a marked site if no other marked site is within sup distance $4$ on the
+torus. Extend the retained sites periodically to a set $\Lambda\subset\Z^d$.
+Its mutual sup distances are at least $5$, and each site is retained with
+probability $q=2^{-9^d}$. Set $c_0(z)=z$ for $z\in\Lambda$,
+$\Phi_0(x)=\sum_{z\in\Lambda}\phi(x-z)$ and $\Phi_{-1}=q$. The integer
+translates of $\phi$ sum to one, so $\E\Phi_0=\Phi_{-1}$.
+
+\paragraph{Stage $m\ge1$.}
+Fix the preceding choices. On each retained site modulo $P_m\Z^d$ choose
+an independent $\xi_{m,z}$ with the law in \eqref{identity}. Extend these
+choices periodically and set
+\[
+ c_m(z)=c_{m-1}(z)+s_m\xi_{m,z},\qquad
+ \Phi_m(x)=\sum_{z\in\Lambda}\phi_m(x-c_m(z)).
+\]
+By \eqref{identity}, $\E\Phi_m=\Phi_{m-1}$ with the preceding choices fixed.
+The support of each term is inside $z+[-1,1]^d$, because the total motion
+before adding its support radius is at most $1-s_m$. The cubes for different
+$z$ are disjoint. In particular,
+\begin{equation}\label{lip}
+ 0\le\Phi_m\le s_m^{-d},\qquad \Lip(\Phi_m)\le C_d s_m^{-(d+1)}.
+\end{equation}
+The Lipschitz bound follows by writing the sum as the pointwise supremum of its
+nonnegative terms. The limit centers $c_\infty(z)$ exist and
+$\norm{c_\infty(z)-c_m(z)}_\infty\le s_m$. Their set $G$ has mutual sup
+distances at least $3$.
+
+For a bounded measurable region $U$ of positive volume write
+$\avg_U f=|U|^{-1}\int_U f$ and
+$\Delta_m(U)=|\sqrt{\avg_U\Phi_m}-\sqrt{\avg_U\Phi_{m-1}}|$.
+The estimates below concern these square roots.
+
+\begin{lemma}\label{conc}
+If $X$ is a finite sum of independent random variables in $[0,b]$, for $b>0$,
+and $\mu=\E X$, then
+\[
+ \Prob\{|\sqrt X-\sqrt\mu|>u\}\le 2e^{-u^2/b}\qquad(u>0).
+\]
+\end{lemma}
+\begin{proof}
+Scale to $b=1$. Convexity gives $\E e^{tX}\le e^{\mu(e^t-1)}$ for real $t$
+by applying $e^{ty}\le1+y(e^t-1)$ to each summand and using independence.
+If $\mu=0$, then $X=0$ almost surely. For $x>0$ take
+$t=\log\sqrt{x/\mu}$, which has the appropriate sign for either tail.
+The exponential Markov bound is at most $e^{-(\sqrt{x}-\sqrt\mu)^2}$ since
+$xt\ge x-\sqrt{x\mu}$ by $\log v\le v-1$. Take
+$x=(\sqrt\mu+u)^2$ and, when $u<\sqrt\mu$, also $x=(\sqrt\mu-u)^2$.
+\end{proof}
+
+Suppose $\diam(U+[-1,1]^d)<P_m$ and each possible tent contributes at most
+$b$ to $\avg_U\Phi_m$. The original sites that can contribute have distinct
+residues modulo $P_m\Z^d$. Lemma~\ref{conc} and the expectation identity give
+\begin{equation}\label{region}
+ \Prob\{\Delta_m(U)>u\}\le C_d e^{-c_d u^2/b}.
+\end{equation}
+At $m\ge1$ this follows directly from independence. For $m=0$, color the
+sites by their residues modulo $10\Z^d$. Within each color, the radius-$4$
+neighborhoods of distinct sites on the torus are disjoint. If $X_i$ are the
+contributions of the colors and $\mu_i=\E X_i$, the reverse triangle
+inequality bounds the discrepancy of their sum by
+$(\sum_i|\sqrt{X_i}-\sqrt{\mu_i}|^2)^{1/2}$. Apply Lemma~\ref{conc} to each
+color and add the failure probabilities.
+
+\section{Rotated boxes}
+
+\begin{lemma}\label{boxtest}
+At each stage $m$ one can impose, simultaneously for every box $B$,
+\[
+ \Delta_m(B)\lesssim_d
+ \sqrt{\frac{a+m}{W_m(B)}}+\sqrt{(a+m)2^{-a-3m}},
+ \qquad W_m(B)=\prod_{i=1}^d\max(\ell_i,s_m),
+\]
+where $\ell_i$ are its side lengths. The finite tests that suffice have total
+failure probability less than $1/4$.
+\end{lemma}
+\begin{proof}
+First consider boxes whose sides are at most $D_m$. For such boxes the
+diameter hypothesis of \eqref{region} holds. A tent is at most $s_m^{-d}$
+and its support projects onto each side direction in length at most
+$2\sqrt d\,s_m$. Its contribution to $\avg_B\Phi_m$ is thus at most
+\[
+ \frac{s_m^{-d}}{|B|}\prod_i\min(\ell_i,2\sqrt d\,s_m)
+ \ \lesssim_d\ \frac1{W_m(B)}.
+\]
+This gives concentration for any one box, even when some sides are very short.
+
+For simultaneous control, use periodicity to restrict the centers to
+$[0,P_m]^d$. A box is parametrized by its center, an orthogonal matrix,
+and its side lengths. Divide the parameter ranges into cells of mesh
+$P_m^{-4}$ and choose one admissible box per occupied cell. There are at most
+$P_m^{C_d}$ such boxes. Pair uniform points of two boxes in the same cell
+by using the same point of $[-1/2,1/2]^d$ in both parametrizations. Paired
+points are at distance $O_d(P_m^{-3})$. By \eqref{lip} and $|\sqrt x-\sqrt y|
+\le\sqrt{|x-y|}$, the change in $\Delta_m$ is $O_d(P_m^{-1})$, since
+$s_m^{-(d+1)}\le P_m$. The values of $W_m$ are comparable on each cell.
+Applying \eqref{region} to the net with $u=K_d\sqrt{(a+m)/W_m}$ makes the
+sum of failure probabilities less than $1/4$ for large enough $K_d$, because
+$\log P_m=O_d(a+m)$.
+
+For a box with a side longer than $D_m$, divide each long side into
+$\lceil\ell_i/D_m\rceil$ equal pieces. Every subbox $B_j$ now has all sides
+at most $D_m$ and some side at least $D_m/2$. Thus
+$W_m(B_j)\ge (D_m/2)s_m^{d-1}=2^{a+3m-1}$. The reverse triangle inequality
+gives $\Delta_m(B)\le(\sum_j |B_j|\Delta_m(B_j)^2/|B|)^{1/2}$.
+This proves the bound for long boxes. The error $O_d(P_m^{-1})$ from the net
+fits inside the second term.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{boxes}]
+Choose outcomes satisfying Lemma~\ref{boxtest} inductively.
+If $L\ge1$ is fixed, stop at $N=\max(0,\lceil\log_2(L/w(B))\rceil)$.
+For $0\le m\le N$ we have
+$W_m(B)\ge |B|\max(1,s_m/w(B))$. When $N>0$, the inequality
+$w(B)\le 2L s_N$ makes these gains geometric. Hence
+\begin{equation}\label{telescope}
+ \big|\sqrt{\avg_B\Phi_N}-\sqrt q\big|
+ \ \lesssim_{d,L}\sqrt{\frac{a+N}{|B|}}+\sqrt{a\,2^{-a}}.
+\end{equation}
+Indeed the first terms sum to at most a constant times
+$\sqrt{(a+N)/|B|}$ times the geometric sum $\sum_{k=0}^N2^{-k/2}$.
+The second terms are summable.
+For $N=0$ the same bound holds directly.
+
+Choose $0<\rho<1/4$ with $(1-\rho)^{d+2}\ge1-\tau$ and
+$(1+\rho)^{d+2}\le1+\tau$. For $L=8\sqrt d/\rho$, every point of a level
+$N$ tent is within $2\sqrt d\,s_N<\rho w(B)/2$ of its limit center.
+Writing $B^\pm$ for concentric dilations of $B$ by $1\pm\rho$, unit tent mass gives
+\[
+ \int_{B^-}\Phi_N\ \le\ \#(G\cap B)\ \le\ \int_{B^+}\Phi_N .
+\]
+The strict distance margin handles both conventions on the boundary.
+The estimate \eqref{telescope} applies to $B^\pm$ at this same $N$ by replacing
+$L$ with $(1\pm\rho)L$. Choose $a$ large enough that the last term is at most
+$\rho\sqrt q/2$, then choose the volume threshold constant so the first term
+is also at most $\rho\sqrt q/2$. This uses $a+N=O_{d,\tau}(\log(2+1/w(B)))$
+once $a$ is fixed. The count is between $(1-\tau)q|B|$ and $(1+\tau)q|B|$.
+Set $F=q^{1/d}G$. Applying the count to $q^{-1/d}B$ cancels the factor $q$
+and can only increase the shortest side length.
+
+For visibility take $\tau=1/2$. Put a box along the segment, with each
+transverse side $\eps/\sqrt d$. Its volume meets the threshold if the
+segment has length at least $C_d\eps^{-(d-1)}\log(2/\eps)$. The box then
+contains a point and lies within distance $\eps$ of the segment.
+\end{proof}
+
+\section{Counting points in thin spherical shells}
+
+To make the spiral, we keep the box tests with $\tau=1/2$ and add shell tests.
+On each band $[R,2R)$, with $R=2^j$ for an integer $j$ sufficiently large,
+let $h=j R^{-(d-1)}$. Partition the band into equal half-open intervals of
+length in $[h,2h]$, using $\lfloor R/h\rfloor$ pieces. Let $H$ be the shell for
+one of these intervals and let $H^+$ extend it by $h$ in either radial direction.
+
+\begin{lemma}\label{shell}
+The stage choices can also ensure
+$\#(G\cap H)\lesssim_d R^{d-1}h$ for every shell in these partitions.
+\end{lemma}
+\begin{proof}
+The key single-tent bound is
+\[
+ \int_{H^+}\phi_m(x-c)\,dx\lesssim_d\min(1,h/s_m)
+ \qquad(c\in\R^d).
+\]
+If a cube containing a tent meets $H^+$, pick a coordinate of magnitude
+at least $R/(2\sqrt d)$ at an intersection point. Throughout the cube, for
+large $R$, the radial function has derivative of constant sign and magnitude
+bounded below in that coordinate. Integrating first in that coordinate bounds
+the intersection volume by $O_d(s_m^{d-1}h)$.
+The contribution to the normalized average is then
+$O_d(1/(R^{d-1}\max(h,s_m)))$.
+
+\paragraph{The new tests.}
+Put $m_0=\lceil j/4\rceil$ and $N_j=\lceil\log_2(8\sqrt d/h)\rceil$.
+For $m_0\le m\le N_j$ we have $P_m>6R$, so \eqref{region} applies. Impose
+\begin{equation}\label{shelltest}
+ \Delta_m(H^+)\le K_d\sqrt{\frac{j}{R^{d-1}\max(h,s_m)}} .
+\end{equation}
+The failure probability per shell is at most $2e^{-c_dK_d^2j}$. There are
+at most $2^{dj}$ shells for each $j$, and at stage $m$ only $j\le4m$ occur.
+A single large $K_d$ makes the sum of these finite failure probabilities
+less than $1/4$ at every stage. Both families of tests can therefore be imposed
+together.
+
+\paragraph{The initial average.}
+At stage $m_0-1$, put $s=2^{-(m_0-1)}\asymp R^{-1/4}$. Every tent that
+contributes to $H^+$ is supported in a thicker shell $H^*$ of width $O_d(s)$,
+since $h=o(s)$. The single-tent bound and unit mass give
+\begin{equation}\label{coarse}
+ \int_{H^+}\Phi_{m_0-1}\ \lesssim_d\ (h/s)\int_{H^*}\Phi_{m_0-1}.
+\end{equation}
+Cover the unit sphere by $O_d((R/s)^{(d-1)/2})$ caps of angular radius
+$\theta=\sqrt{s/R}$. Such a cover follows by packing disjoint caps of radius
+$\theta/2$ with area comparable to $\theta^{d-1}$. Over one cap, tangential
+coordinates vary by $O_d(R\theta)$ and the radial coordinate along the cap axis
+varies by $O_d(s+R\theta^2)=O_d(s)$. Thus $H^*$ is covered by boxes of volume
+$\asymp_d (Rs)^{(d-1)/2}s\asymp_d R^{(3d-5)/8}$ and total volume
+$O_d(R^{d-1}s)$. For each such box, use Lemma~\ref{boxtest} up to $m_0-1$
+and the simple bound $W_m(B)\ge|B|$. Its square-root average is $O_d(1)$
+because $(a+j)^{3/2}/\sqrt{|B|}\to0$ and the second errors are summable.
+Equation \eqref{coarse} now gives $\avg_{H^+}\Phi_{m_0-1}=O_d(1)$.
+
+\paragraph{Finishing the count.}
+Since $R^{d-1}h=j$ and $s_{N_j}\asymp_d h$, the bounds in
+\eqref{shelltest} are $O_d(2^{-(N_j-m)/2})$. Summation gives
+$\avg_{H^+}\Phi_{N_j}=O_d(1)$. Each limit center in $H$ has its whole tent
+inside $H^+$ at stage $N_j$. This proves the desired count.
+\end{proof}
+
+\section{Putting one point on each prescribed radius}
+
+\begin{proof}[Proof of Theorem~\ref{spiral}]
+Take the set $G$ from the simultaneous construction. It is uniformly discrete
+and has the visibility bound from Theorem~\ref{boxes}. Dilate it by a fixed
+factor $D$. A shell in Lemma~\ref{shell} given by $[r,r+b)$ becomes
+$[Dr,D(r+b))$, where $R\le r<2R$ and $h\le b\le2h$. The latter contains
+at least
+\[
+ D^d((r+b)^d-r^d)-1\ \ge\ dD^dR^{d-1}h-1
+\]
+radii $n^{1/d}$. Choose $D$ large enough that this exceeds the shell count
+throughout all sufficiently large bands. Assign a distinct available radius
+to each point of $DG$ in the shell by moving it along its ray. Use only the
+bands outside a fixed large ball and keep none of the original points inside.
+The displacement of a point of radius $t$ is $O_d(\log t/t^{d-1})$. In
+particular it tends to zero, so by starting far enough out the assigned
+points are uniformly discrete.
+
+For $0<\eps\le1$, choose $R_\eps=C_d\eps^{-1}\log(2/\eps)$ large enough
+that points of $DG$ beyond $R_\eps$ are all assigned and move by at most
+$\eps/2$. This follows from $\log t/t^{d-1}\le\log t/t$ for $t\ge1$.
+The part of a segment inside the ball of radius $R_\eps+1$ has length at most
+$2(R_\eps+1)$. If the segment has length exceeding
+$2(R_\eps+1)+2V_{DG}(\eps/2)$, one of the outside pieces has length at least
+$V_{DG}(\eps/2)$. The original point within $\eps/2$ of that piece remains
+within $\eps$ after the move. This proves the visibility bound for the
+assigned points.
+
+Fill the unused radii, in increasing order, with one point each. Fix a small
+separation target $\gamma<1/4$ below the separation of the assigned set.
+At radius $t=n^{1/d}$, only points with radial distance from $t$ at most
+$\gamma$ can obstruct a new choice. Among the assigned points there are
+$O_d(t^{d-1})$ such points by uniform separation and volume packing in a
+shell of bounded width. Among previously filled radii there are also at
+most $O_d(t^{d-1})$, by counting integers between $(t-\gamma)^d$ and $t^d$.
+Each obstructing point excludes a spherical patch of area
+$O_d(\gamma^{d-1})$. Choose $\gamma$ so small that the total excluded area
+is less than the sphere area at every $t\ge1$. A new point can then be
+chosen on each remaining sphere. The resulting spiral is uniformly discrete
+and contains the subset providing visibility.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{Ad} F.~Adic\'eam, \emph{Around the Danzer problem and the construction
+of dense forests}, Enseign. Math. 68 (2022), 25--60.
+\href{https://arxiv.org/abs/2010.06756}{arXiv:2010.06756}.
+\bibitem{AT} F.~Adic\'eam and I.~Tsokanos, \emph{Visibility properties of spiral
+sets}, Mosc. J. Comb. Number Theory 11 (2022), 149--159.
+\href{https://arxiv.org/abs/2111.01843}{arXiv:2111.01843}.
+\bibitem{A} N.~Alon, \emph{Uniformly discrete forests with poor visibility},
+Combin. Probab. Comput. 27 (2018), 442--448.
+\bibitem{K} K.~Kashkan, \emph{Dense forests with low visibility},
+University of Toronto, doctoral thesis draft (2025).
+\href{https://www.mathematics.utoronto.ca/sites/www.mathematics.utoronto.ca/files/Copy\%20of\%20Kirill\%20Kashkan\%27s\%20Thesis.pdf}{Available manuscript}.
+\bibitem{T} Y.~Ailon Tevet, \emph{Chabauty limits of Fermat spirals}, 2025.
+\href{https://arxiv.org/abs/2506.22863v2}{arXiv:2506.22863v2}.
+\end{thebibliography}
+\end{document}
